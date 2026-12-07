@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0"
+    />
+    <title>Simulator Susut Daya Distribusi 3-Fasa (SDG 7.3)</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- BILAH RINGKASAN LANGSUNG (STICKY DI HP) -->
+    <div class="sticky-hud" id="stickyHud">
+      <div class="hud-item">
+        <span class="hud-label">Status</span>
+        <span class="hud-val" id="hudStatus">Tak Seimbang</span>
+      </div>
+      <div class="hud-divider"></div>
+      <div class="hud-item">
+        <span class="hud-label">Arus Netral</span>
+        <span class="hud-val" id="hudNeutral">45,9 A</span>
+      </div>
+      <div class="hud-divider"></div>
+      <div class="hud-item">
+        <span class="hud-label">Rugi Daya</span>
+        <span class="hud-val" id="hudLoss">3,46 kW</span>
+      </div>
+    </div>
+
+    <main class="container">
+      <header class="app-header">
+        <div class="header-top">
+          <span class="badge">SDG 7.3 &bull; Sistem Tenaga Listrik</span>
+          <button
+            type="button"
+            class="btn-ghost"
+            id="toggleGuideBtn"
+            aria-expanded="true"
+          >
+            Panduan Singkat
+          </button>
+        </div>
+        <h1>Simulator Efisiensi & Susut Daya Distribusi 3-Fasa</h1>
+        <p>
+          Simulasi dampak ketidakseimbangan beban terhadap arus netral dan rugi
+          daya penghantar (I&sup2;R).
+        </p>
+
+        <div class="guide-box" id="guideBox">
+          <strong>Cara Menggunakan:</strong>
+          <ol>
+            <li>
+              Pilih salah satu <strong>Studi Kasus Awal</strong> pada Langkah 1.
+            </li>
+            <li>
+              Geser beban tiap fasa (R, S, T) atau tekan tombol hijau
+              <strong>Seimbangkan Beban Otomatis</strong>.
+            </li>
+            <li>
+              Amati penurunan arus netral dan penghematan biaya pada grafik
+              hasil di bawah.
+            </li>
+          </ol>
+        </div>
+      </header>
+
+      <!-- LANGKAH 1: PILIH STUDI KASUS -->
+      <section class="card">
+        <div class="step-header">
+          <span class="step-pill">Langkah 1</span>
+          <h2>Pilih Kondisi Awal Studi Kasus</h2>
+        </div>
+        <div class="preset-grid">
+          <button
+            type="button"
+            class="preset-card active"
+            data-preset="1"
+            id="preset1Btn"
+          >
+            <strong>Kasus 1: Gardu Pemukiman</strong>
+            <span>Beban timpang (95A / 42A / 68A)</span>
+          </button>
+          <button
+            type="button"
+            class="preset-card"
+            data-preset="2"
+            id="preset2Btn"
+          >
+            <strong>Kasus 2: Saluran Pedesaan</strong>
+            <span>Jalur panjang 500m, kabel 35 mm&sup2;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- LANGKAH 2: ATUR BEBAN & AKSI EFISIENSI -->
+      <section class="card">
+        <div class="step-header">
+          <span class="step-pill">Langkah 2</span>
+          <h2>Atur Arus Beban Tiap Fasa</h2>
+        </div>
+
+        <!-- FASA R -->
+        <div class="phase-control">
+          <div class="phase-top">
+            <span class="phase-name"
+              ><i class="dot r-bg"></i>Fasa R · L1 (Merah)</span
+            >
+            <div class="stepper">
+              <button
+                type="button"
+                class="step-btn"
+                data-target="sliderR"
+                data-delta="-5"
+                aria-label="Kurangi Fasa R"
+              >
+                &minus;
+              </button>
+              <span class="phase-val" id="valR">95 A</span>
+              <button
+                type="button"
+                class="step-btn"
+                data-target="sliderR"
+                data-delta="5"
+                aria-label="Tambah Fasa R"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <input
+            type="range"
+            id="sliderR"
+            class="slider r-slider"
+            min="10"
+            max="130"
+            value="95"
+          />
+        </div>
+
+        <!-- FASA S -->
+        <div class="phase-control">
+          <div class="phase-top">
+            <span class="phase-name"
+              ><i class="dot s-bg"></i>Fasa S · L2 (Kuning)</span
+            >
+            <div class="stepper">
+              <button
+                type="button"
+                class="step-btn"
+                data-target="sliderS"
+                data-delta="-5"
+                aria-label="Kurangi Fasa S"
+              >
+                &minus;
+              </button>
+              <span class="phase-val" id="valS">42 A</span>
+              <button
+                type="button"
+                class="step-btn"
+                data-target="sliderS"
+                data-delta="5"
+                aria-label="Tambah Fasa S"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <input
+            type="range"
+            id="sliderS"
+            class="slider s-slider"
+            min="10"
+            max="130"
+            value="42"
+          />
+        </div>
+
+        <!-- FASA T -->
+        <div class="phase-control">
+          <div class="phase-top">
+            <span class="phase-name"
+              ><i class="dot t-bg"></i>Fasa T · L3 (Hitam)</span
+            >
+            <div class="stepper">
+              <button
+                type="button"
+                class="step-btn"
+                data-target="sliderT"
+                data-delta="-5"
+                aria-label="Kurangi Fasa T"
+              >
+                &minus;
+              </button>
+              <span class="phase-val" id="valT">68 A</span>
+              <button
+                type="button"
+                class="step-btn"
+                data-target="sliderT"
+                data-delta="5"
+                aria-label="Tambah Fasa T"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <input
+            type="range"
+            id="sliderT"
+            class="slider t-slider"
+            min="10"
+            max="130"
+            value="68"
+          />
+        </div>
+
+        <div class="action-stack">
+          <button type="button" id="balanceBtn" class="btn-primary">
+            Seimbangkan Beban Otomatis (Load Balancing)
+          </button>
+          <button type="button" id="resetBtn" class="btn-secondary">
+            Kembalikan ke Kondisi Awal Kasus
+          </button>
+        </div>
+
+        <!-- PENGATURAN LANJUTAN (TERLIPAT AGAR TIDAK MEMBINGUNGKAN) -->
+        <details class="advanced-box">
+          <summary>Pengaturan Lanjutan Jaringan & Tarif Listrik</summary>
+          <div class="advanced-grid">
+            <div>
+              <label for="feederLength">Panjang Saluran (meter)</label>
+              <input
+                type="number"
+                id="feederLength"
+                value="350"
+                min="50"
+                max="2000"
+                step="25"
+                inputmode="numeric"
+              />
+            </div>
+            <div>
+              <label for="cableArea">Ukuran Kabel NFA2X</label>
+              <select id="cableArea">
+                <option value="35">35 mm&sup2; (0,806 &Omega;/km)</option>
+                <option value="50" selected>
+                  50 mm&sup2; (0,564 &Omega;/km)
+                </option>
+                <option value="70">70 mm&sup2; (0,403 &Omega;/km)</option>
+                <option value="95">95 mm&sup2; (0,297 &Omega;/km)</option>
+              </select>
+            </div>
+            <div>
+              <label for="hoursPerDay">Jam Beban / Hari</label>
+              <input
+                type="number"
+                id="hoursPerDay"
+                value="12"
+                min="1"
+                max="24"
+                inputmode="numeric"
+              />
+            </div>
+            <div>
+              <label for="tariff">Tarif (Rp / kWh)</label>
+              <input
+                type="number"
+                id="tariff"
+                value="1445"
+                min="500"
+                max="3000"
+                step="50"
+                inputmode="numeric"
+              />
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- LANGKAH 3: HASIL AUDIT & VISUALISASI -->
+      <section class="card">
+        <div class="step-header">
+          <span class="step-pill">Langkah 3</span>
+          <h2>Hasil Audit Rugi Daya & Penghematan</h2>
+        </div>
+
+        <div id="statusBanner" class="status-banner">
+          Status: Ketidakseimbangan Tinggi (29,8%)
+        </div>
+
+        <div id="insightBox" class="insight-box">
+          Geser beban atau tekan tombol
+          <strong>Seimbangkan Beban Otomatis</strong> untuk melihat potensi
+          penghematan energi.
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="kpi-title">Ketidakseimbangan</span>
+            <strong class="kpi-value" id="kpiUnbalance">29,8%</strong>
+            <small class="kpi-sub">Batas ideal &le; 10%</small>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-title">Arus Netral (I<sub>N</sub>)</span>
+            <strong class="kpi-value" id="kpiNeutral">45,9 A</strong>
+            <small class="kpi-sub">Arus sisa antar-fasa</small>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-title">Total Rugi Daya</span>
+            <strong class="kpi-value" id="kpiLossKw">3,46 kW</strong>
+            <small class="kpi-sub">Rugi panas I&sup2;R</small>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-title">Pemborosan / Bulan</span>
+            <strong class="kpi-value" id="kpiLossKwh">1.245 kWh</strong>
+            <small class="kpi-sub" id="kpiCostSub">Rp 1.799.075</small>
+          </div>
+        </div>
+
+        <div class="canvas-panel flow-panel">
+          <h3>Aliran Arus pada Penghantar</h3>
+          <p class="canvas-desc">
+            Kabel makin tebal dan titik makin cepat = arus makin besar. Lihat
+            kabel biru (netral): saat beban timpang, ia ikut dialiri arus dan
+            memanas.
+          </p>
+          <svg id="flowSvg" viewBox="0 0 600 200" role="img" aria-label="Aliran arus pada kabel R, S, T, dan netral">
+            <rect class="node" x="4" y="10" width="60" height="180" rx="8" />
+            <text class="nodet" x="34" y="105" text-anchor="middle">Trafo</text>
+            <rect class="node" x="440" y="10" width="56" height="180" rx="8" />
+            <text class="nodet" x="468" y="105" text-anchor="middle">Beban</text>
+            <g id="wires"></g>
+          </svg>
+          <div class="puil">
+            <strong>Kode warna penghantar (PUIL 2011):</strong>
+            <span class="chip"><i class="sw" style="background:#dc2626"></i>L1/R Merah</span>
+            <span class="chip"><i class="sw" style="background:#eab308"></i>L2/S Kuning</span>
+            <span class="chip"><i class="sw" style="background:#111827"></i>L3/T Hitam</span>
+            <span class="chip"><i class="sw" style="background:#2563eb"></i>N Biru</span>
+            <span class="chip"><i class="sw pe"></i>PE Hijau-Kuning</span>
+          </div>
+        </div>
+
+        <div class="visual-grid">
+          <div class="canvas-panel">
+            <h3>Diagram Fasor Arus 3-Fasa</h3>
+            <p class="canvas-desc">
+              Semakin kecil panah hijau (I<sub>N</sub>), semakin seimbang
+              sistem.
+            </p>
+            <div class="canvas-wrap">
+              <canvas id="phasorCanvas"></canvas>
+            </div>
+            <div class="legend">
+              <span><i class="dot r-bg"></i>R (0&deg;)</span>
+              <span><i class="dot s-bg"></i>S (-120&deg;)</span>
+              <span><i class="dot t-bg"></i>T (+120&deg;)</span>
+              <span><i class="dot n-bg"></i>Netral (I<sub>N</sub>)</span>
+            </div>
+          </div>
+
+          <div class="canvas-panel">
+            <h3>Perbandingan Rugi Daya (kW)</h3>
+            <p class="canvas-desc">
+              Membandingkan kondisi awal kasus dengan kondisi saat ini.
+            </p>
+            <div class="canvas-wrap chart-wrap">
+              <canvas id="barCanvas"></canvas>
+            </div>
+            <div class="legend">
+              <span><i class="dot base-bg"></i>Kondisi Awal</span>
+              <span><i class="dot pl-bg"></i>Rugi Fasa</span>
+              <span><i class="dot nl-bg"></i>Rugi Netral</span>
+            </div>
+          </div>
+        </div>
+
+        <details class="advanced-box">
+          <summary>Apa artinya? (istilah singkat)</summary>
+          <ul class="glossary">
+            <li><strong>Arus netral (I<sub>N</sub>)</strong>: arus sisa yang kembali lewat kabel netral karena beban R, S, T tidak sama besar.</li>
+            <li><strong>Ketidakseimbangan</strong>: selisih terbesar sebuah fasa dari rata-rata. Ideal &le; 10%.</li>
+            <li><strong>Rugi I&sup2;R</strong>: energi yang berubah jadi panas di kabel, jadi tidak sampai ke pelanggan.</li>
+          </ul>
+        </details>
+      </section>
+
+      <footer class="formula-note">
+        <strong>Rumus Acuan Teknis:</strong>
+        Arus Netral
+        <em
+          >I<sub>N</sub> = &radic;(I<sub>R</sub>&sup2; + I<sub>S</sub>&sup2; +
+          I<sub>T</sub>&sup2; &minus; I<sub>R</sub>I<sub>S</sub> &minus;
+          I<sub>S</sub>I<sub>T</sub> &minus; I<sub>R</sub>I<sub>T</sub>)</em
+        >; Rugi Daya Aktif
+        <em
+          >P<sub>loss</sub> = (I<sub>R</sub>&sup2; + I<sub>S</sub>&sup2; +
+          I<sub>T</sub>&sup2; + I<sub>N</sub>&sup2;) &times; R</em
+        >
+        dengan
+        <em>&rho;<sub>Al</sub> = 0,0282 &Omega;&middot;mm&sup2;/m</em> (asumsi
+        30 hari/bulan).
+      </footer>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
